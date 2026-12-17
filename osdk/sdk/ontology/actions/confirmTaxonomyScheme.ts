@@ -8,9 +8,27 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace confirmDeviceReturn {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,23 +41,11 @@ export namespace confirmDeviceReturn {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    finalCost: {
-      displayName: 'FinalCost';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -47,29 +53,35 @@ export namespace confirmDeviceReturn {
       nullable: false;
       type: 'string';
     };
-    isReturnConfirmed: {
-      displayName: 'IsReturnConfirmed';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    returnCondition: {
-      displayName: 'ReturnCondition';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    returnMethod: {
-      displayName: 'ReturnMethod';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    returnTimestamp: {
-      displayName: 'ReturnTimestamp';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace confirmDeviceReturn {
   };
 
   /**
-   * Records the return of a repaired device to its owner, finalizing cost and confirming receipt.
+   * Confirm ISIC-9512 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly finalCost: ActionParam.PrimitiveType<'double'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReturnConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly returnCondition?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly returnMethod: ActionParam.PrimitiveType<'string'>;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly returnTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace confirmDeviceReturn {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the return of a repaired device to its owner, finalizing cost and confirming receipt.
+     * Confirm ISIC-9512 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: confirmDeviceReturn.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<confirmDeviceReturn.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Records the return of a repaired device to its owner, finalizing cost and confirming receipt.
+ * Confirm ISIC-9512 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} finalCost
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReturnConfirmed]
- * @param {ActionParam.PrimitiveType<"string">} [returnCondition]
- * @param {ActionParam.PrimitiveType<"string">} returnMethod
- * @param {ActionParam.PrimitiveType<"timestamp">} returnTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface confirmDeviceReturn extends ActionDefinition<confirmDeviceReturn.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'confirmDeviceReturn';
-    description: 'Records the return of a repaired device to its owner, finalizing cost and confirming receipt.';
-    displayName: 'Confirm Device Return';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISIC-9512 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      DeviceReturn: {
+      Isic9512SchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: confirmDeviceReturn.ParamsDefinition;
-    rid: 'ri.action.confirm-device-return';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'confirm-device-return';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: confirmDeviceReturn.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'confirmDeviceReturn';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'confirm-device-return';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const confirmDeviceReturn: confirmDeviceReturn = {
-  apiName: 'confirmDeviceReturn',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'confirm-device-return',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };

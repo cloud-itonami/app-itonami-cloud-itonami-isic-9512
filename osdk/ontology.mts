@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,291 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objRepairDevice = defineObject({
-  apiName: "RepairDevice",
-  displayName: "Repair Device",
-  pluralDisplayName: "Repair Devices",
-  description: "A communication-equipment unit received for repair under ISIC 9512.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsic9512SchemeEntry = defineObject({
+  apiName: "Isic9512SchemeEntry",
+  displayName: "ISIC-9512 Scheme Entry",
+  pluralDisplayName: "ISIC-9512 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-9512).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    deviceModel: str(),
-    deviceSerial: str(),
-    intakeTimestamp: ts(),
-    faultCategory: str(),
-    repairCostEstimate: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRegulatoryAssessment = defineObject({
-  apiName: "RegulatoryAssessment",
-  displayName: "Regulatory Assessment",
-  pluralDisplayName: "Regulatory Assessments",
-  description: "Per-jurisdiction consumer-product-safety and data-protection regulatory evaluation for a repair job.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic9512ConceptNode = defineObject({
+  apiName: "Isic9512ConceptNode",
+  displayName: "ISIC-9512 Concept Node",
+  pluralDisplayName: "ISIC-9512 Concept Nodes",
+  description: "Deterministic classification node implementing oac.SangyoKeizaiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    jurisdictionCode: str(),
-    safetyRating: str(),
-    dataProtectionStatus: str(),
-    assessmentTimestamp: ts(),
-    requiresCertification: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSafetyScreening = defineObject({
-  apiName: "SafetyScreening",
-  displayName: "Safety Screening",
-  pluralDisplayName: "Safety Screenings",
-  description: "Post-repair safety verification record for a repaired communication device.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic9512CrosswalkEdge = defineObject({
+  apiName: "Isic9512CrosswalkEdge",
+  displayName: "ISIC-9512 Crosswalk Edge",
+  pluralDisplayName: "ISIC-9512 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISIC-9512 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    screeningResult: str(),
-    electricalSafetyScore: dbl(),
-    rfEmissionScore: dbl(),
-    screeningTimestamp: ts(),
-    screenedBy: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objConsentRecord = defineObject({
-  apiName: "ConsentRecord",
-  displayName: "Consent Record",
-  pluralDisplayName: "Consent Records",
-  description: "Customer-data-consent screening and verification record tied to a repair engagement.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic9512Receipt = defineObject({
+  apiName: "Isic9512Receipt",
+  displayName: "ISIC-9512 Yataverse Receipt",
+  pluralDisplayName: "ISIC-9512 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISIC-9512.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    consentStatus: str(),
-    dataProcessingScope: str(),
-    consentTimestamp: ts(),
-    retentionPeriodDays: int(),
-    isDataSovereigntyCompliant: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRepairOperation = defineObject({
-  apiName: "RepairOperation",
-  displayName: "Repair Operation",
-  pluralDisplayName: "Repair Operations",
-  description: "A discrete repair operation within the commrepair pipeline, tracking phase progression and completion.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    currentPhase: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    technicianId: str(),
-    operationStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDeviceReturn = defineObject({
-  apiName: "DeviceReturn",
-  displayName: "Device Return",
-  pluralDisplayName: "Device Returns",
-  description: "Record of a repaired communication device being returned to its owner.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    returnTimestamp: ts(),
-    returnMethod: str(),
-    finalCost: dbl(),
-    returnCondition: str(),
-    isReturnConfirmed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkDeviceHasRepairOperation = defineLink({
-  apiName: "deviceHasRepairOperation",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRepairDevice,
+    object: objIsic9512SchemeEntry,
     metadata: {
-      apiName: "repairOperations",
-      displayName: "repairOperations",
-      pluralDisplayName: "repairOperations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRepairOperation,
+    object: objIsic9512ConceptNode,
     metadata: {
-      apiName: "device",
-      displayName: "device",
-      pluralDisplayName: "device",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRepairOperationHasRegulatoryAssessment = defineLink({
-  apiName: "repairOperationHasRegulatoryAssessment",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objRepairOperation,
+    object: objIsic9512ConceptNode,
     metadata: {
-      apiName: "regulatoryAssessments",
-      displayName: "regulatoryAssessments",
-      pluralDisplayName: "regulatoryAssessments",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryAssessment,
+    object: objIsic9512CrosswalkEdge,
     metadata: {
-      apiName: "repairOperation",
-      displayName: "repairOperation",
-      pluralDisplayName: "repairOperation",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkRepairOperationHasSafetyScreening = defineLink({
-  apiName: "repairOperationHasSafetyScreening",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objRepairOperation,
+    object: objIsic9512SchemeEntry,
     metadata: {
-      apiName: "safetyScreenings",
-      displayName: "safetyScreenings",
-      pluralDisplayName: "safetyScreenings",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSafetyScreening,
+    object: objIsic9512Receipt,
     metadata: {
-      apiName: "repairOperation",
-      displayName: "repairOperation",
-      pluralDisplayName: "repairOperation",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRepairOperationHasConsentRecord = defineLink({
-  apiName: "repairOperationHasConsentRecord",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isic9512ToRepositoryAnchor",
   one: {
-    object: objRepairOperation,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "consentRecords",
-      displayName: "consentRecords",
-      pluralDisplayName: "consentRecords",
+      apiName: "isic9512GovernedRecords",
+      displayName: "isic9512GovernedRecords",
+      pluralDisplayName: "isic9512GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objConsentRecord,
+    object: objIsic9512SchemeEntry,
     metadata: {
-      apiName: "repairOperation",
-      displayName: "repairOperation",
-      pluralDisplayName: "repairOperation",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkRepairOperationHasDeviceReturn = defineLink({
-  apiName: "repairOperationHasDeviceReturn",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isic9512ToCanonicalParent",
   one: {
-    object: objRepairOperation,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "deviceReturns",
-      displayName: "deviceReturns",
-      pluralDisplayName: "deviceReturns",
+      apiName: "isic9512SchemeItems",
+      displayName: "isic9512SchemeItems",
+      pluralDisplayName: "isic9512SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeviceReturn,
+    object: objIsic9512SchemeEntry,
     metadata: {
-      apiName: "repairOperation",
-      displayName: "repairOperation",
-      pluralDisplayName: "repairOperation",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterDeviceIntake = defineCreateObjectAction({
-  objectType: objRepairDevice,
-  apiName: "register-device-intake",
-  displayName: "Register Device Intake",
-  description: "Registers a new communication device for repair intake, capturing model, serial, fault category, and cost estimate.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsic9512SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISIC-9512 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    deviceModel: reqStr(),
-    deviceSerial: reqStr(),
-    intakeTimestamp: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -322,17 +363,17 @@ export const actionRegisterDeviceIntake = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitRegulatoryAssessment = defineCreateObjectAction({
-  objectType: objRegulatoryAssessment,
-  apiName: "submit-regulatory-assessment",
-  displayName: "Submit Regulatory Assessment",
-  description: "Records a jurisdiction-specific safety and data-protection regulatory evaluation for a repair job.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsic9512ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISIC-9512 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    jurisdictionCode: reqStr(),
-    safetyRating: reqStr(),
-    dataProtectionStatus: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -341,74 +382,17 @@ export const actionSubmitRegulatoryAssessment = defineCreateObjectAction({
   },
 });
 
-export const actionPerformSafetyScreening = defineCreateObjectAction({
-  objectType: objSafetyScreening,
-  apiName: "perform-safety-screening",
-  displayName: "Perform Safety Screening",
-  description: "Executes post-repair electrical and RF emission safety screening on a repaired device.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsic9512CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISIC-9512.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    screeningResult: reqStr(),
-    electricalSafetyScore: reqDbl(),
-    rfEmissionScore: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyDataConsent = defineCreateObjectAction({
-  objectType: objConsentRecord,
-  apiName: "verify-data-consent",
-  displayName: "Verify Data Consent",
-  description: "Captures or updates customer-data-consent status and scope for a repair engagement.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    consentStatus: reqStr(),
-    dataProcessingScope: reqStr(),
-    consentTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompleteRepairOperation = defineCreateObjectAction({
-  objectType: objRepairOperation,
-  apiName: "complete-repair-operation",
-  displayName: "Complete Repair Operation",
-  description: "Marks a repair operation as completed, transitioning the phase to return-ready.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    currentPhase: reqStr(),
-    startedAt: reqTs(),
-    completedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionConfirmDeviceReturn = defineCreateObjectAction({
-  objectType: objDeviceReturn,
-  apiName: "confirm-device-return",
-  displayName: "Confirm Device Return",
-  description: "Records the return of a repaired device to its owner, finalizing cost and confirming receipt.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    returnTimestamp: reqTs(),
-    returnMethod: reqStr(),
-    finalCost: reqDbl(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

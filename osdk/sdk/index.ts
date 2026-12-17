@@ -1,23 +1,16 @@
-export {
-  completeRepairOperation,
-  confirmDeviceReturn,
-  performSafetyScreening,
-  registerDeviceIntake,
-  submitRegulatoryAssessment,
-  verifyDataConsent,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  ConsentRecord,
-  DeviceReturn,
-  RegulatoryAssessment,
-  RepairDevice,
-  RepairOperation,
-  SafetyScreening,
+  RepositoryAnchor,
+  Isic9512ConceptNode,
+  Isic9512CrosswalkEdge,
+  Isic9512Receipt,
+  Isic9512SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
